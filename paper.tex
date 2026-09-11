@@ -1,0 +1,618 @@
+\documentclass[11pt]{article} % Defines document type and font size
+
+\usepackage[utf8]{inputenc}   % Allows use of special characters
+\usepackage{geometry}         % Sets margins
+\usepackage{float}
+\usepackage{epigraph}
+\usepackage{ebproof}
+\usepackage{cmll}
+\usepackage{amssymb}
+\usepackage[backend=biber, style=numeric]{biblatex}
+
+\addbibresource{references.bib} % Replace with your .bib file name
+\geometry{letterpaper, margin=1in}
+
+\title{An Introduction to Linear Logic}
+\author{Daniel Pinto}
+\date{\today}                 % Automatically inserts today's date
+
+\begin{document}
+
+\maketitle                    % Generates the title block
+
+\section{Introduction}        % Creates a numbered section
+
+Linear logic, introduced by Jean-Yves Girard in 1987, is a refinement of 
+classical and intuitionistic logic  whose interpretation treats logical 
+propositions as resources — each hypothesis must be used exactly once, 
+unless explicitly marked for reuse.\\
+
+Unlike classical logic, which permits the unrestricted duplication and 
+discarding of assumptions, linear logic enforces a strict resource-sensitivity 
+that has deep implications for computation, programming language design, 
+and proof theory.\\
+
+The objective of this project is to study linear logic through the lens 
+of computability theory, exploring its formal foundations in the sequent 
+calculus and substructural logics, its relationship to lambda calculus 
+and combinatory logic, and possibly, its relevance to the broader 
+Church-Turing framework studied in this course.
+
+\section{An Opinionated Introduction to Sequent Calculus}
+
+\epigraph{What's so opinionated about definitions?}{\textit{Some dummy}}
+
+In the pursue of comprehending proofs, we quickly realize the need to
+formalize what constitutes as one, after all, they are the main and 
+only subject of study. 
+
+Doing so however, proves to be a difficult task, ideally, we would
+like the objects of our theory to have rich static properties 
+which we can analyze independently of the logic that it's abstracting 
+over \footnote{Otherwise, we would end up having a different proof theory
+for every logic, that is, there would be no proof theory at all! Just
+a theory of each logic}. But the proof objects can't be too strict,
+otherwise they won't be able to accommodate the different requirements 
+that each logic imposes.
+
+It is clear that the modeling instrument must be a
+syntactic one: proofs are meta-constructs devoid of meaning.
+On top of that, it must encode deduction, which is the single
+meta-rule that every logic is built upon. Having these 2 requirements
+present, let's consider the following notation: 
+
+
+\[
+\begin{prooftree}
+\hypo{\Gamma_0 \vdash \Delta_0}
+\infer1{\Gamma_1 \vdash \Delta_1}
+\end{prooftree}
+\]
+
+Which denotes that whenever all the hypothesis in 
+\(\Gamma_0\) hold, we can deduce any of the formulas in $\Delta_0$,
+then we can also infer that whenever all the hypothesis in 
+\(\Gamma_1\) hold, we can deduce any of the formulas in $\Delta_1$.
+
+
+The benefits of this notation will become apparent as we develop the 
+proof theory; so momentarily lets consider some possible rules:
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\Gamma \vdash A,\Delta}
+\end{prooftree}\quad 
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\Gamma, A \vdash \Delta}
+\end{prooftree}
+\]
+\caption{Left and Right Weakening rule}
+\end{figure}
+
+Often times regarded as \textbf{weakening}, this rule encodes two 
+similar intuitions from a classical standpoint:
+
+\begin{itemize}
+  \item The \textbf{Left} Weakening rule suggests that if you can 
+    prove $\Delta$ using $\Gamma$, then you can also proof $\Delta$
+    by extending $\Gamma$.
+  \item The \textbf{Right} Weakening rule dictates that if you can prove 
+    $\Delta$ using $\Gamma$, then you can also prove $\Gamma$ OR any 
+    other sequence 
+\end{itemize}
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash A,A, \Delta}
+\infer1{\Gamma \vdash A,\Delta}
+\end{prooftree}\quad 
+\begin{prooftree}
+\hypo{\Gamma A,A, \vdash \Delta}
+\infer1{\Gamma, A \vdash \Delta}
+\end{prooftree}
+\]
+\caption{Left and Right Contraction rule}
+\end{figure}
+
+Commonly known as \textbf{Contraction}, it "contracts" repeated 
+hypothesis into one. However, viewed from a bottom up perspective,
+Contraction is the responsible for exponential explosion in 
+automated proofs, after all, it gives us a way of cloning a 
+hypothesis an arbitrary number of times. 
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\sigma (\Gamma) \vdash \tau (\Delta)}
+\end{prooftree}
+\]
+\caption{Exchange rule}
+\end{figure}
+
+\textbf{Exchange} allows us to \textit{exchange} the order
+of our sequences, effectively permutating them. 
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash A,\Delta}
+\hypo{\Gamma',A \vdash \Delta'}
+\infer2{\Gamma, \Gamma' \vdash \Delta, \Delta'}
+\end{prooftree}
+\]
+\caption{Cut rule}
+\end{figure}
+
+Finally, the \textbf{Cut Rule} is a generalization of modus ponens,
+whose interpretation is that of lemmas: If we can prove $A$ from 
+$\Gamma$, then we can use the lemma $A$ alongside $\Gamma$ to prove 
+$\Delta'$. As we will see much later, this rule is admissible 
+on most systems.
+
+These 4 rules are commonly referred as \textbf{structural rules}, since they 
+don't operate over any logical connectives, but rather, they operate
+on the \textbf{sequents} directly. 
+
+This is the essence of the sequent calculus: a compact notation 
+alongside some axioms that allows us to modify the structures 
+independently of the logic underneath. 
+
+\section{Bounding Structures}
+\epigraph{Rules do not exist to bind you. They exist so you may know your freedoms}{The people of Facade}
+
+There are some fundamental problems regarding weakening and contraction.
+Namely, contraction opens the door to exponential explosion in proof searching,
+while weakening allows for unused resources to appear and never be consumed.
+Granted, they provide tremendous flexibility, and also allows us to express
+things like classical implication, which means we cannot just reject these 
+principles, instead, we need a way of restricting the applications 
+of these rules. Linear logic does so by lowering them from structural 
+rules to logical rules, treating them as first class citizens.
+
+The rules that encode these restrictions are called exponentials, and 
+will be seen in a later section. The reason behind this name is that 
+these operators turns products into sums just like exponents do.
+
+\section{Cut Elimination}
+
+\epigraph{Finally, the \textbf{Cut Rule} is a generalization of modus ponens, 
+and as we will see much later, this rule is admissible on most systems.}{\textit{This Humble Author \\ Two paragraphs ago...}}
+
+Cut elimination is one, if not, the central theorem of sequent calculus,
+as the name suggest, it states that any proof that uses the Cut Rule 
+can be rewritten without using it.
+
+One may wonder, why is cut elimination so important? After all, 
+lemmas improve legibility and makes trees smaller in depth. 
+In human generated proofs, the cut rule is more 
+than a welcome addition, however, on cut-free deductions we also find some 
+nice (potential) properties:
+
+\begin{itemize}
+  \item We know that a system is inconsistent if it admits a proof 
+    of the empty sequent. If we don't have the Cut-rule, then 
+    proving inconsistency of a system is reduced to check that each 
+    rule does not immediately derive the empty sequent.
+  \item Provided that every logical axiom is "analytic" (that is,
+    they only break logical connectives into their sub-formulas), then 
+    every proof satisfies the subformula-property: for every end 
+    sequent, every subtree contains only subformulas of the 
+    proof goal.
+
+\end{itemize}
+
+Having said this, how on earth a cut elimination transformation actually
+looks in the wild? Well well well, you won't have to wonder too 
+much!
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta, A}
+\hypo{A,B,\Pi \vdash \Lambda}
+\hypo{C,\Sigma \vdash \Omega}
+\infer2[$\vee$L]{A,B\vee C,\Pi,\Sigma \vdash \Lambda, \Omega}
+\infer2[Cut]{\Gamma, B\vee C, \Pi, \Sigma \vdash \Delta, \Lambda, \Omega}
+\end{prooftree} \Rightarrow
+\begin{prooftree}
+  \hypo{\Gamma \vdash \Delta, A}
+  \hypo{A,B,\Pi \vdash \Lambda}
+  \infer2[Cut]{\Gamma,B,\Pi \vdash \Delta, \Lambda}
+  \hypo{C,\Sigma \vdash \Omega}
+  \infer2[$\vee$ L]{\Gamma, B\vee C, \Pi, \Sigma \vdash \Delta, \Lambda, \Omega}
+\end{prooftree}
+\]
+\end{figure}
+
+Notice that we were able to push the cut rule by one level 
+on the proof tree by eliminating the $A$ lemma. 
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+  \infer0[Id]{A \vdash A}
+  \hypo{A,\Pi \vdash \Lambda}
+  \infer2[Cut]{A,\Pi \vdash \Lambda}
+\end{prooftree} \Rightarrow 
+A,\Pi \vdash \Lambda
+\]
+\end{figure}
+
+This example showcase how after the cut rule "floats" upwards a
+leaf, it eventually can disappear. If we repeat this process 
+of eliminating lemmas we will eventually reach a fix point 
+where all the cut rules will vanish.
+
+\section{It's only Logical.}
+\epigraph{So now we are ripping off Star Trek?.}{\textit{Nerdy Nerd \\ And no, Star Trek ripped me off!}}
+
+On top of our structural rules, we can build rules for the connectives
+in our logic, which will encompass our \textbf{logical rules}.
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash p}
+\hypo{\Gamma \vdash q}
+\infer2[And-Intro]{\Gamma \vdash p \wedge q}
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash p \wedge q}
+\infer1[And-Left-Elim]{\Gamma \vdash p }
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash p \wedge q}
+\infer1[And-Right-Elim]{\Gamma \vdash q }
+\end{prooftree}
+\]
+\caption{And Constructor and Destructor}  
+\end{figure}
+
+\begin{figure}[H]
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash p}
+\infer1[Or-Left-Intro]{\Gamma \vdash p \vee q}
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash q}
+\infer1[Or-Right-Intro]{\Gamma \vdash p \vee q}
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash p \vee q}
+\hypo{\Gamma \vdash p \to r}
+\hypo{\Gamma \vdash q \to r}
+\infer3[Or-Elim]{\Gamma \vdash r }
+\end{prooftree}
+\]
+\caption{Or Constructor and Destructor}  
+\end{figure}
+
+
+\begin{figure}[H]
+\[
+  \begin{prooftree}
+    \hypo{\Gamma \vdash p}
+    \ellipsis{}{\Gamma \vdash q}
+    \infer1[$\to$-intro]{\Gamma \vdash p \to q}
+  \end{prooftree}\quad 
+  \begin{prooftree}
+    \hypo{\Gamma \vdash p \to q}
+    \hypo{\Gamma \vdash p}
+    \infer2[mp]{\Gamma \vdash q}
+  \end{prooftree}
+\]
+  \caption{Implication Introduction and Elimination rules.}
+\end{figure}
+
+These rules encode classic First Order Logic (FOL), which is great 
+to reason about mathematics: we can dupe or instantiate a 
+theorem as many times as we like, resources are infinite,
+and our language is pure: functions don't modify existing theorems.
+
+But as soon as any of those assumptions are violated, proving anything 
+becomes much more complicated: let $A$ denote the act of spending 
+$\$1$ to buy a choccy milk, and $B$ denote getting the choccy 
+milk, then $A \Rightarrow B$ denotes the act of spending a dollar 
+and getting the choccy milk, this modeling does not track 
+the state for funds, rather, it implicitly assumes that the proposition
+$A$ also provides a witness for a valid fund state.
+
+In each of the following sections, we will review a 
+logical inference rule, and deconstruct its meaning
+in different contexts. 
+
+\subsection{The Sin Archbishop of Product (Placement)}
+
+The fundamental issue with products is that of overloading,
+and its best seen through an example:
+
+\begin{quote}
+In many places, drinking is legal provided you are of age,
+moreover, driving is also legal provided you have certain 
+documentation. That is to say, drinking and driving is legal,
+however drinking \textbf{and} driving
+\footnote{More commonly phrased "drinking while driving"} is 
+illegal.
+\end{quote}
+
+In this example, the logical connector "and"
+is being overloaded in two different ways:
+
+\begin{itemize}
+  \item \textit{Drinking and Driving} as in 
+    both activities are legal, as long as we only 
+    choose one to perform. We will denote this
+    conjunction as $\&$ (pronounced with).
+  \item  \textit{Drinking and Driving} as in
+   doing both is illegal, there is no choice to make here:
+   every option in the conjunction will be executed.
+   We will denote this conjunction as $\otimes$ 
+   (pronounced times).
+\end{itemize}
+
+Let's consider the proof theory for conjunction:
+
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash A}
+\hypo{\Delta \vdash B}
+\infer2[times]{ \Gamma, \Delta \vdash A \otimes B} 
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \otimes B}
+  \hypo{\Delta, u: A, w: B, \vdash  C}
+  \infer2[times-elim]{\Gamma, \Delta \vdash C}
+\end{prooftree}
+\]
+
+As we can see, we need to record in our context the resources 
+we use to build $A$ and $B$ and also effectively spend them to 
+eliminate this product. 
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \hypo{\Gamma \vdash B}
+  \infer2[with]{\Gamma \vdash A \& B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \& B}
+  \infer1[with-el]{\Gamma \vdash A}
+\end{prooftree}\quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \& B}
+  \infer1[with-er]{\Gamma \vdash B}
+\end{prooftree}
+\]
+
+$A \& B$ will require us to use all of our resources to prove
+either $A$ or $B$. Notice the contrast with the previous rule,
+the way we eliminate $A \otimes B$ is via providing a continuation that 
+uses both $A$ and $B$, while $A \& B$ projects exactly one branch 
+for future use.
+
+
+
+\subsection{The Sin Archbishop of Dis (junction)}
+
+Disjunction does not necessarily suffer from the overloading problem 
+that we've just seen, rather, the motivation is far more technical.
+
+On one hand, we can inherit the classical definition of disjunction, 
+with the small caveat that we require both branches to share the same 
+context since we will procure one or the other. 
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \infer1[ec-l]{\Gamma \vdash A \oplus B}
+\end{prooftree} \quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[ec-r]{\Gamma \vdash A \oplus B}
+\end{prooftree} \quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \oplus B}
+  \hypo{\Delta, u : A \vdash C}
+  \hypo{\Delta, w : B \vdash C}
+  \infer3[ec-elim]{\Gamma, \Delta \vdash C}
+\end{prooftree}
+\]
+
+In this framework, as a programmer, we know exactly which of the branches will appear
+(from a top-down perspective), and as a proof assistant we have to "guess" which one 
+of the resources its being branched upon. This is the reason that this operator 
+is known as "additive disjunction".
+
+On the other hand, programmatically, we may have 
+two different resources and no way to tell which 
+one we will consume: 
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A,B}
+  \infer1[par]{\Gamma \vdash A \parr B}
+\end{prooftree}
+\]
+
+This notion of "we can have either or, so we 
+must accommodate enough resources for both" is 
+what motivates the multiplicative disjunction.
+
+Or that's what an engineer would say, the actual 
+motivation is far more nuanced. Classically,
+we can characterize disjunction  via its additive 
+($ec$) and analysis by cases ($ec-elim$) rules. 
+However, we can  also characterize it via the 
+disjunctive syllogism:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma, \neg A \vdash  B}
+  \infer1{\Gamma \vdash  A \vee B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \vee B}
+  \hypo{\Gamma \vdash \neg A}
+  \infer2{\Gamma \vdash B}
+\end{prooftree}
+\]
+
+In classical logic, these 2 set of rules are 
+equivalent, since we can make use of excluded
+in the middle, weakening and contraction. 
+However, linear logic foregoes weakening and
+contraction, which makes the translation 
+impossible.
+
+\subsection{The Sin Archbishop of Imp (-lication)}
+
+Separating the disjunctive syllogism from its 
+additive and analysis-by-cases counterpart means 
+that logical implication is also split in two.
+Remember that $A \to B \equiv \neg A \vee B$,
+which induces two kinds of implications:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash \neg A \oplus B}
+  \infer1{\Gamma \vdash A \to B}
+\end{prooftree}\quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash \neg A \parr B}
+  \infer1{\Gamma \vdash A \multimap B}
+\end{prooftree}
+\]
+
+with their corresponding elimination rules:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \to B}
+  \hypo{\Gamma \vdash A}
+  \infer2{\Gamma \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \multimap B}
+  \hypo{\Delta \vdash A}
+  \infer2{\Gamma, \Delta \vdash B}
+\end{prooftree}\quad 
+\]
+
+Or so would think the naive reader;
+in the previous section we stated that the
+disjunctive syllogism is not present 
+in the additive conjunction, thus the modus 
+ponens is not a valid elimination rule for the 
+implication we proposed. Rather, we need 
+a new construct.
+
+\section{An Exponential Authority}
+
+\epigraph{Modals Maketh Man.}{\textit{Harry Hart \\ In every possible world}}
+
+Although unbounded Weakening and Contraction
+lacks granularity, it's still desirable to encode 
+them in our logic, after all, without them, we 
+wouldn't be able to express classical implications.
+
+So, we provide controlled Weakening and Contraction
+via 2 modalities:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma, A \vdash B }
+  \infer1[Derelection-L]{\Gamma, !A \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \infer1[Dereliction-R]{\Gamma \vdash ?A}
+\end{prooftree}
+\]
+
+With these 2 modalities, we can state controlled
+Weakening:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[Weakening-L]{\Gamma, !A \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[Weakening-R]{\Gamma \vdash ?A, B}
+\end{prooftree}
+\]
+
+And also Contraction:
+
+\[
+\begin{prooftree}
+\hypo{\Gamma, !A, !A \vdash B}
+\infer1[Contrac-L]{\Gamma, !A \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash ?A, ?A, B}
+  \infer1[Contract-R]{\Gamma \vdash ?A, B}
+\end{prooftree}
+\]
+
+By introducing these symbols, we keep track on 
+which resources can be duplicated indefinitely.
+This is because the modalities are inverses
+of each other, thus, we can finally encode 
+classical negation as:
+
+
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash ?A^\bot \parr B}
+\infer1{\Gamma \vdash A \to B}
+\end{prooftree}
+\] 
+
+Or equivalently:
+
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash !A \multimap B}
+\infer1{\Gamma \vdash A \to B}
+\end{prooftree}
+\]
+
+\section{On Negation}
+\epigraph{I am the spirit that negates. Turning Covariant Functors into Contravariant Ones! }{\textit{Faust.\\ Probably}}
+
+
+There is one final caveat that we have to discuss.
+Which is that of negation.
+
+The Linear logic motivation of negation is different
+from its intuitionistic and classical counterparts:
+while classic logic views negation entirely value 
+based, while intuitionistic logic views it as a 
+producer of elements of the bottom type;
+Linear Logic views it as a change of "polarity".
+
+By convenience, every variable in a positive
+polarity is given the role of a producer, while 
+every variable in a negative polarity is 
+given the role of a consumer. That is why 
+linear implication is given in terms of 
+negation and multiplicative disjunction. 
+This design has a very subtle implication,
+which is that there is a way to turn producers 
+into consumers into producers for every 
+resource in the language. Which might
+not make sense or might not be entirely possible 
+in every application. In those cases,
+it is somewhat common to reject double negation.
+
+\end{document}
+
