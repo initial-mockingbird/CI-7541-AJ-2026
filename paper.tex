@@ -24,7 +24,7 @@
 
 Linear logic, introduced by Jean-Yves Girard in 1987, is a refinement of 
 classical and intuitionistic logic  whose interpretation treats logical 
-propositions as resources — each hypothesis must be used exactly once, 
+\textbf{propositions as resources} — each hypothesis must be used exactly once, 
 unless explicitly marked for reuse.\\
 
 Unlike classical logic, which permits the unrestricted duplication and 
@@ -32,11 +32,8 @@ discarding of assumptions, linear logic enforces a strict resource-sensitivity
 that has deep implications for computation, programming language design, 
 and proof theory.\\
 
-The objective of this project is to study linear logic through the lens 
-of computability theory, exploring its formal foundations in the sequent 
-calculus and substructural logics, its relationship to lambda calculus 
-and combinatory logic, and possibly, its relevance to the broader 
-Church-Turing framework studied in this course.
+The objective of this project is to give a very brief introduction to
+linear logic 
 
 \section{An Opinionated Introduction to Sequent Calculus}
 
@@ -567,7 +564,7 @@ By introducing these symbols, we keep track on
 which resources can be duplicated indefinitely.
 This is because the modalities are inverses
 of each other, thus, we can finally encode 
-classical negation as:
+classical implication as:
 
 
 \[

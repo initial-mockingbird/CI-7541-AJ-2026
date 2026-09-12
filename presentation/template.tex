@@ -1,0 +1,1024 @@
+% =====================================================================
+%  RETRO MAC OS BEAMER TEMPLATE
+%  Style: classic System 7 / Platinum window chrome, rainbow apple logo,
+%  checkbox-style bullets, and a "code editor" window panel.
+%  Compile with pdflatex (or xelatex).
+% =====================================================================
+\documentclass{retrobeamer}
+
+%\usepackage[T1]{fontenc}
+%\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{shadows,calc,shapes.callouts}
+\usepackage{calc}
+\usepackage{ifthen}
+\usepackage{listings}
+\usepackage{xcolor}
+%\usepackage{helvet}
+\usepackage{graphicx}
+\usepackage{fontspec} 
+\usepackage{epigraph}
+\usepackage{ebproof}
+\usepackage{cmll}
+\usepackage{amssymb}
+\usepackage[backend=biber, style=numeric]{biblatex}
+
+\addbibresource{references.bib} % Replace with your .bib file name
+\setbeamerfont{enumerate item}{series=\bfseries}
+\newcommand{\zws}{​}
+% =====================================================================
+%  TEMPLATE SLIDES -- copy any block below and replace the placeholder
+%  text with your own content. Each is labeled by "STYLE" so you can
+%  find the layout you want quickly.
+% =====================================================================
+\begin{document}
+
+
+
+% ---------------------------------------------------------------------
+% STYLE 0B -- Alternative title slide: a centered "About This Deck"
+% Mac dialog box (with OK button) over a desktop dressed with a few
+% icons. Great as the very first slide of a deck. Use a PLAIN frame.
+% ---------------------------------------------------------------------
+\begin{frame}
+  \mactitledialog{Straightening your Logic}{A peek of Linear Logic}
+    {Daniel Pinto --- 15-11139}
+    {\dosfont demo.exe }
+\end{frame}
+
+% ---------------------------------------------------------------------
+% Agenda
+% ---------------------------------------------------------------------
+\begin{frame}[fragile,t]
+  \macslidetitle{Agenda}
+  
+  \begin{enumerate}
+    \bfseries
+    \dosfont
+    \item Introduction
+    \item Sequent Calculus 
+    \item The issue with Weakening and Contraction
+    \item Cut Elimination
+    \item Translating Logical Rules 
+    \item Exponentials
+    \item Negation
+  \end{enumerate}
+  
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+% Introduction
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+  \macslidetitle{Sequent Calculus}
+  \begin{macbox}{Foreword}{$//$}
+    \vspace{2pt}
+    Linear logic, introduced by Jean-Yves Girard in 1987, is a refinement of 
+classical and intuitionistic logic  whose interpretation treats logical 
+\textbf{propositions as resources} — each hypothesis must be used exactly once, 
+unless explicitly marked for reuse.\\
+
+Unlike classical logic, which permits the unrestricted duplication and 
+discarding of assumptions, linear logic enforces a strict resource-sensitivity 
+that has deep implications for computation, programming language design, 
+and proof theory.\\
+
+The objective of this project is to give a very brief introduction to
+linear logic 
+\end{macbox}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+% Sequent Calculus
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+  \macslidetitle{An Opinionated Introduction to Sequent Calculus}
+  \begin{macbox}{What's so opinionated about definitions?}{Some Dummy}
+    \vspace{2pt}
+    \begin{itemize}
+        \item We want to {\dosfont study proofs}. 
+        \item But {\dosfont What is a proof?}
+        \item We realize the need to {\dosfont formalize the concept}.\pause 
+        \item This is.... {\dosfont difficult}.
+        \item We want the proof object to have {\dosfont rich static properties"}.
+        \item But we want to {\dosfont remain flexible}.
+    \end{itemize}
+  \end{macbox}
+
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{An Opinionated Introduction to Sequent Calculus}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> The modeling instrument must be {\dosfont syntactic}.
+        \item<1-> Proofs are {\dosfont meta-constructs} devoid of meaning.
+        \item<1-> It must encode a notion of {\dosfont deduction}.
+        \item<2-> So lets consider....
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<2>
+  \begin{macbox}{Sequent Definition}{Deduction}
+  \[
+\begin{prooftree}
+\hypo{\Gamma_0 \vdash \Delta_0}
+\infer1{\Gamma_1 \vdash \Delta_1}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{An Opinionated Introduction to Sequent Calculus}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> Meaning that whenever all the hypothesis in 
+\(\Gamma_0\) hold, we can deduce any of the formulas in $\Delta_0$,
+        \item<1-> Then we can also infer that whenever all the hypothesis in 
+\(\Gamma_1\) hold, we can deduce any of the formulas in $\Delta_1$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Sequent Definition}{Deduction}
+  \[
+\begin{prooftree}
+\hypo{\Gamma_0 \vdash \Delta_0}
+\infer1{\Gamma_1 \vdash \Delta_1}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{An Opinionated Introduction to Sequent Calculus}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> But {\dosfont how do we operate} on the sequents?
+        \item<1-> We need rules that are independent of the logic underneath.
+        \item<1-> We'll call these {\dosfont structural rules}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Sequent Definition}{Deduction}
+  \[
+\begin{prooftree}
+\hypo{\Gamma_0 \vdash \Delta_0}
+\infer1{\Gamma_1 \vdash \Delta_1}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+% Weakening
+% ---------------------------------------------------------------------
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Weakening}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> The \textbf{Left} Weakening rule suggests that if you can 
+    prove $\Delta$ using $\Gamma$, then you can also proof $\Delta$
+    by extending $\Gamma$.
+        \item<2-> The \textbf{Right} Weakening rule dictates that if you can prove 
+    $\Delta$ using $\Gamma$, then you can also prove $\Gamma$ OR any 
+    other sequence 
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1-2>
+  \begin{macbox}{Weakening}{Left}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\Gamma \vdash A,\Delta}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\vspace{1em}
+\begin{onlyenv}<2>
+  \begin{macbox}{Weakening}{Right}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\Gamma, A \vdash \Delta}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Weakening}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> From an {\dosfont automated-proof perspective}, this rule 
+          {\dosfont narrows} the search space. Good! 
+        \item<1-> From a programmatic perspective, we {\dosfont procure} 
+          an additional resource.
+        \item<1-> But, can we procure {\dosfont freely}?
+        
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Weakening}{Left}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\Gamma \vdash A,\Delta}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\vspace{1em}
+\begin{onlyenv}<1>
+  \begin{macbox}{Weakening}{Right}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\Gamma, A \vdash \Delta}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+% Contraction
+% ---------------------------------------------------------------------
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Contraction}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> From an {\dosfont automated-proof perspective}, this rule 
+          {\dosfont widens} the search space. Bad! {\dosfont Very bad}.  
+        \item<1-> This is the cause of {\dosfont exponential explosion}
+        \item<1-> Programmatically, contraction allows dropping resources.
+        \item<1-> But, can we always drop resources {\dosfont freely?}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Contraction}{Left}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash A,A, \Delta}
+\infer1{\Gamma \vdash A,\Delta}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\vspace{1em}
+\begin{onlyenv}<1>
+  \begin{macbox}{Contraction}{Right}
+\[
+\begin{prooftree}
+\hypo{\Gamma A,A, \vdash \Delta}
+\infer1{\Gamma, A \vdash \Delta}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+% ---------------------------------------------------------------------
+% Exchange
+% ---------------------------------------------------------------------
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Exchange}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> Allows us to {\dosfont exchange} the order
+of our sequences, effectively permutating them. 
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Exchange}{}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta}
+\infer1{\sigma (\Gamma) \vdash \tau (\Delta)}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+% ---------------------------------------------------------------------
+% Cut Rule
+% ---------------------------------------------------------------------
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Cut}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> The \textbf{Cut Rule} is a generalization of modus ponens
+        \item<1-> Its interpretation is that of {\dosfont lemmas}
+        \item<1-> If we can prove $A$ from 
+$\Gamma$, then we can use the lemma $A$ alongside $\Gamma$ to prove 
+$\Delta'$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Cut Rule}{}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash A,\Delta}
+\hypo{\Gamma',A \vdash \Delta'}
+\infer2{\Gamma, \Gamma' \vdash \Delta, \Delta'}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+% Cut elimination
+% ---------------------------------------------------------------------
+
+\begin{frame}[t]
+  \macslidetitle{Cut Elimination}
+  \begin{macbox}{Motivation}{$//$}
+    \vspace{2pt}
+Cut elimination is one, if not, {\dosfont the central theorem of sequent calculus},
+as the name suggest, it states that any proof that uses the Cut Rule 
+can be rewritten without using it.\\
+
+One may wonder, why is cut elimination so important? After all, 
+lemmas improve legibility and makes trees smaller in depth. 
+In human generated proofs, the cut rule is more 
+than a welcome addition, however, on cut-free deductions we also find some 
+nice (potential) properties.
+\end{macbox}
+
+\end{frame}
+
+\begin{frame}[t]
+  \macslidetitle{Cut Elimination}
+  \begin{macbox}{Motivation}{Properties}
+    \vspace{2pt}
+\begin{itemize}
+  \item We know that a system is inconsistent if it admits a proof 
+    of the empty sequent. If we don't have the Cut-rule, then 
+    proving inconsistency of a system is reduced to check that each 
+    rule does not immediately derive the empty sequent.
+  \item Provided that every logical axiom is "analytic" (that is,
+    they only break logical connectives into their sub-formulas), then 
+    every proof satisfies the subformula-property: for every end 
+    sequent, every subtree contains only subformulas of the 
+    proof goal.
+\end{itemize}
+\end{macbox}
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Cut elimination}
+  \begin{center}
+  \begin{macbox}{Example 1}{Arbitrary}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash \Delta, A}
+\hypo{A,B,\Pi \vdash \Lambda}
+\hypo{C,\Sigma \vdash \Omega}
+\infer2[$\vee$L]{A,B\vee C,\Pi,\Sigma \vdash \Lambda, \Omega}
+\infer2[Cut]{\Gamma, B\vee C, \Pi, \Sigma \vdash \Delta, \Lambda, \Omega}
+\end{prooftree} \Rightarrow
+\begin{prooftree}
+  \hypo{\Gamma \vdash \Delta, A}
+  \hypo{A,B,\Pi \vdash \Lambda}
+  \infer2[Cut]{\Gamma,B,\Pi \vdash \Delta, \Lambda}
+  \hypo{C,\Sigma \vdash \Omega}
+  \infer2[$\vee$ L]{\Gamma, B\vee C, \Pi, \Sigma \vdash \Delta, \Lambda, \Omega}
+\end{prooftree}
+\]
+  \end{macbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Cut elimination}
+  \begin{center}
+  \begin{macbox}{Example 2}{Base case}
+\[
+\begin{prooftree}
+  \infer0[Id]{A \vdash A}
+  \hypo{A,\Pi \vdash \Lambda}
+  \infer2[Cut]{A,\Pi \vdash \Lambda}
+\end{prooftree} \Rightarrow 
+A,\Pi \vdash \Lambda
+\]
+  \end{macbox}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% Logical Rules
+% ---------------------------------------------------------------------
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Logical Rules}
+  \begin{center}
+  \begin{macbox}{And}{Constructor and Eliminator}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash p}
+\hypo{\Gamma \vdash q}
+\infer2[And-Intro]{\Gamma \vdash p \wedge q}
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash p \wedge q}
+\infer1[And-Left-Elim]{\Gamma \vdash p }
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash p \wedge q}
+\infer1[And-Right-Elim]{\Gamma \vdash q }
+\end{prooftree}
+\]
+  \end{macbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Logical Rules}
+  \begin{center}
+  \begin{macbox}{Or}{Constructor and Eliminator}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash p}
+\infer1[Or-Left-Intro]{\Gamma \vdash p \vee q}
+\end{prooftree}\quad
+\begin{prooftree}
+\hypo{\Gamma \vdash q}
+\infer1[Or-Right-Intro]{\Gamma \vdash p \vee q}
+\end{prooftree}
+\]
+\vspace{1em}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash p \vee q}
+\hypo{\Gamma \vdash p \to r}
+\hypo{\Gamma \vdash q \to r}
+\infer3[Or-Elim]{\Gamma \vdash r }
+\end{prooftree}
+\]
+  \end{macbox}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Logical Rules}
+  \begin{center}
+  \begin{macbox}{Implication}{Constructor and Eliminator}
+\[
+\begin{prooftree}
+    \hypo{\Gamma \vdash p}
+    \ellipsis{}{\Gamma \vdash q}
+    \infer1[$\to$-intro]{\Gamma \vdash p \to q}
+  \end{prooftree}\quad 
+  \begin{prooftree}
+    \hypo{\Gamma \vdash p \to q}
+    \hypo{\Gamma \vdash p}
+    \infer2[mp]{\Gamma \vdash q}
+  \end{prooftree}
+\]
+  \end{macbox}
+  \end{center}
+\end{frame}
+
+
+\begin{frame}[t]
+  \macslidetitle{Conjunction}
+  \begin{macbox}{Problem}{Overloading}
+    \vspace{2pt}
+\begin{quote}
+In many places, drinking is legal provided you are of age,
+moreover, driving is also legal provided you have certain 
+documentation. That is to say, drinking and driving is legal,
+however drinking {\dosfont and} driving is 
+illegal.
+\end{quote}
+\end{macbox}
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Conjunction}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1->  We need to {\dosfont record} in our context the resources 
+we use to build $A$ and $B$ and also effectively {\dosfont spend} them to 
+eliminate this product. 
+        \item<1-> We eliminate $A \otimes B$ is via providing a {\dosfont continuation} that 
+uses both $A$ and $B$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Times}{Constructor}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash A}
+\hypo{\Delta \vdash B}
+\infer2[times]{ \Gamma, \Delta \vdash A \otimes B} 
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\vspace{1em}
+
+\begin{onlyenv}<1>
+  \begin{macbox}{Times}{Eliminator}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \otimes B}
+  \hypo{\Delta, u: A, w: B, \vdash  C}
+  \infer2[times-elim]{\Gamma, \Delta \vdash C}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Conjunction}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> $A \& B$ will require us to {\dosfont use all of our resources} to prove
+either $A$ or $B$
+        \item<1-> The eliminator {\dosfont projects exactly one branch 
+for future use}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{With}{Constructor}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \hypo{\Gamma \vdash B}
+  \infer2[with]{\Gamma \vdash A \& B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\vspace{1em}
+
+\begin{onlyenv}<1>
+  \begin{macbox}{With}{Eliminator}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \& B}
+  \infer1[\&-el]{\Gamma \vdash A}
+\end{prooftree}\quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \& B}
+  \infer1[\&-er]{\Gamma \vdash B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Disjunction}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> Programmatically,  we know exactly which of the branches will appear.
+        \item<1-> As a proof assistant we have to {\dosfont guess} which one 
+of the resources its being branched upon. 
+        \item<1-> This is the reason that this operator 
+is known as {\dosfont additive disjunction}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Additive Disjunction}{Constructor}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \infer1[ec-l]{\Gamma \vdash A \oplus B}
+\end{prooftree} \quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[ec-r]{\Gamma \vdash A \oplus B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\vspace{1em}
+
+\begin{onlyenv}<1>
+  \begin{macbox}{Additive Disjunction}{Eliminator}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \oplus B}
+  \hypo{\Delta, u : A \vdash C}
+  \hypo{\Delta, w : B \vdash C}
+  \infer3[ec-elim]{\Gamma, \Delta \vdash C}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Disjunction}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> We can have either or, so we 
+must accommodate enough resources for both.
+        \item<1-> This is the reason that this operator 
+is known as {\dosfont multiplicative disjunction}.
+        \item<1-> The motivation is {\dosfont far more nuanced}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Par}{Constructor}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A,B}
+  \infer1[par]{\Gamma \vdash A \parr B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+\begin{frame}[t]
+  \macslidetitle{Disjunction}
+  \begin{macbox}{Actual Motivation}{Case analysis vs disjunctive sylogism}
+    \vspace{2pt}
+Classically,
+we can characterize disjunction  via its additive 
+($ec$) and analysis by cases ($ec-elim$) rules.
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \infer1[ec-l]{\Gamma \vdash A \oplus B}
+\end{prooftree} \quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[ec-r]{\Gamma \vdash A \oplus B}
+\end{prooftree} 
+\]
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \oplus B}
+  \hypo{\Delta, u : A \vdash C}
+  \hypo{\Delta, w : B \vdash C}
+  \infer3[ec-elim]{\Gamma, \Delta \vdash C}
+\end{prooftree}
+\]
+
+\end{macbox}
+\end{frame}
+
+\begin{frame}[t]
+  \macslidetitle{Disjunction}
+  \begin{macbox}{Actual Motivation}{Case analysis vs disjunctive sylogism}
+    \vspace{2pt}
+However, we can  also characterize it via the 
+disjunctive syllogism:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma, \neg A \vdash  B}
+  \infer1{\Gamma \vdash  A \vee B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \vee B}
+  \hypo{\Gamma \vdash \neg A}
+  \infer2{\Gamma \vdash B}
+\end{prooftree}
+\]
+
+
+In classical logic, {\dosfont these 2 set of rules are 
+equivalent}, since we can make use of excluded
+in the middle, weakening and contraction. 
+However, linear logic foregoes weakening and
+contraction, which makes the translation 
+impossible.
+
+\end{macbox}
+\end{frame}
+
+
+\begin{frame}[t]
+  \macslidetitle{Implication}
+  \begin{macbox}{Lollypop}{And some naivete}
+    \vspace{2pt}
+Separating the disjunctive syllogism from its 
+additive and analysis-by-cases counterpart means 
+that {\dosfont logical implication is also split in two}.
+Remember that $A \to B \equiv \neg A \vee B$,
+which induces two kinds of implications:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash \neg A \oplus B}
+  \infer1{\Gamma \vdash A \to B}
+\end{prooftree}\quad
+\begin{prooftree}
+  \hypo{\Gamma \vdash \neg A \parr B}
+  \infer1{\Gamma \vdash A \multimap B}
+\end{prooftree}
+\]
+
+\end{macbox}
+\end{frame}
+
+\begin{frame}[t]
+  \macslidetitle{Implication}
+  \begin{macbox}{Lollypop}{And some naivete}
+    \vspace{2pt}
+With their corresponding elimination rules:
+
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \to B}
+  \hypo{\Gamma \vdash A}
+  \infer2{\Gamma \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A \multimap B}
+  \hypo{\Delta \vdash A}
+  \infer2{\Gamma, \Delta \vdash B}
+\end{prooftree}\quad 
+\]\pause
+
+{\dosfont Or so would think the naive reader};
+in the previous section we stated that the
+disjunctive syllogism is not present 
+in the additive conjunction, thus the {\dosfont modus 
+ponens is not a valid elimination rule for the 
+implication we proposed}. Rather, we {\dosfont need 
+a new construct}.
+
+\end{macbox}
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Exponentials}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> Although unbounded Weakening and Contraction
+lacks granularity, {\dosfont it's still desirable to encode 
+them in our logic}.
+        \item<1-> Without them, we 
+{\dosfont wouldn't be able to express classical implications}.
+        \item<1-> We provide {\dosfont controlled Weakening and Contraction}
+via 2 modalities.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1>
+  \begin{macbox}{Derelection}{Of course / Why not}
+\[
+\begin{prooftree}
+  \hypo{\Gamma, A \vdash B }
+  \infer1[Derelection-L]{\Gamma, !A \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash A}
+  \infer1[Dereliction-R]{\Gamma \vdash ?A}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Exponentials}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-2> With these 2 modalities, we can state controlled
+Weakening.
+        \item<2-> And contraction
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1-2>
+  \begin{macbox}{Weakening}{}
+\[
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[Weakening-L]{\Gamma, !A \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash B}
+  \infer1[Weakening-R]{\Gamma \vdash ?A, B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\vspace{1em}
+
+\begin{onlyenv}<2>
+  \begin{macbox}{Contraction}{}
+\[
+\begin{prooftree}
+\hypo{\Gamma, !A, !A \vdash B}
+\infer1[Contrac-L]{\Gamma, !A \vdash B}
+\end{prooftree}\quad 
+\begin{prooftree}
+  \hypo{\Gamma \vdash ?A, ?A, B}
+  \infer1[Contract-R]{\Gamma \vdash ?A, B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+
+\begin{frame}[fragile,t]
+  \macslidetitle{Exponentials}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item<1-> By introducing these symbols, we {\dosfont keep track on 
+which resources can be duplicated} indefinitely.
+        \item<1-> This is because the {\dosfont modalities are inverses
+of each other}.
+        \item<1-> Thus, we can finally encode 
+{\dosfont classical implication} as follows.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+\begin{onlyenv}<1->
+  \begin{macbox}{Implication 1}{}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash ?A^\bot \parr B}
+\infer1{\Gamma \vdash A \to B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+\vspace{1em}
+
+\begin{onlyenv}<1->
+  \begin{macbox}{Implication 2}{}
+\[
+\begin{prooftree}
+\hypo{\Gamma \vdash !A \multimap B}
+\infer1{\Gamma \vdash A \to B}
+\end{prooftree}
+\]
+  \end{macbox}
+\end{onlyenv}
+
+\end{column}
+\end{columns}
+   
+\end{frame}
+
+\begin{frame}[t]
+  \macslidetitle{Negation}
+  \begin{macbox}{A Constructive Approach}{And some limitations}
+    \vspace{2pt}
+
+    There is one final caveat that we have to discuss.
+Which is that of negation.\\
+
+The Linear logic motivation of negation is different
+from its intuitionistic and classical counterparts:
+while classic logic views negation entirely {\dosfont value 
+based}, while intuitionistic logic views it as a 
+{\dosfont producer of elements of the bottom type};
+Linear Logic views it as a change of {\dosfont polarity}.
+
+
+\end{macbox}
+\end{frame}
+
+\begin{frame}[t]
+  \macslidetitle{Negation}
+  \begin{macbox}{A Constructive Approach}{And some limitations}
+    \vspace{2pt}
+
+By convenience, every variable in a positive
+polarity is given the role of a {\dosfont producer}, while 
+every variable in a negative polarity is 
+given the role of a {\dosfont consumer}. That is why 
+linear implication is given in terms of 
+negation and multiplicative disjunction.\\
+
+
+This design has a very subtle implication,
+which is that {\dosfont there is a way to turn producers 
+into consumers into producers for every 
+resource in the language}. Which might
+not make sense or might not be entirely possible 
+in every application. In those cases,
+it is somewhat common to reject double negation.
+
+\end{macbox}
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+% Thank you slide
+% ---------------------------------------------------------------------
+\begin{frame}
+  \macdivider{\dosfont Thank you}{\dosfont Happy Proving}
+\end{frame}
+
+
+\end{document}
+
