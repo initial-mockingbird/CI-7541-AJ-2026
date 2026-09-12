@@ -1,0 +1,5 @@
+clean:
+   rm *.bbl *.aux *.bcf *.blg *.nav *.out *.run.xml *.snm *.gz *.toc *.vrb *.pdf *.log
+
+build:
+  xelatex -synctex=1 -interaction=nonstopmode --shell-escape *.tex|biber *.bcf |xelatex -synctex=1 -interaction=nonstopmode --shell-escape *.tex|xelatex -synctex=1 -interaction=nonstopmode --shell-escape *.tex
